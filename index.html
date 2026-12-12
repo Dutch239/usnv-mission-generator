@@ -1,0 +1,854 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>USNv Logistics Mission Generator | CONVOY &amp; NOMAD</title>
+  <style>
+    :root {
+      --navy-deep: #061124;
+      --navy-card: #0b1d3a;
+      --navy-panel: #10274c;
+      --navy-border: #1e3b6d;
+      --gold-primary: #f5b82e;
+      --gold-hover: #ffd166;
+      --gold-dim: rgba(245, 184, 46, 0.14);
+      --text-main: #f1f5f9;
+      --text-muted: #94a3b8;
+      --accent-blue: #38bdf8;
+      --accent-green: #34d399;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--navy-deep);
+      background-image: radial-gradient(circle at top right, #122b56 0%, var(--navy-deep) 60%);
+      color: var(--text-main);
+      min-height: 100vh;
+      line-height: 1.5;
+      padding: 1.5rem 1rem 3rem;
+    }
+
+    .container {
+      max-width: 1040px;
+      margin: 0 auto;
+    }
+
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 1rem;
+      background: var(--navy-card);
+      border: 1px solid var(--navy-border);
+      border-bottom: 3px solid var(--gold-primary);
+      border-radius: 10px;
+      padding: 1.25rem 1.75rem;
+      margin-bottom: 1.5rem;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.45);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+    }
+
+    .brand-logo {
+      width: 58px;
+      height: 58px;
+      flex-shrink: 0;
+    }
+
+    .brand-text h1 {
+      font-size: 1.35rem;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: #ffffff;
+    }
+
+    .brand-text p {
+      font-size: 0.85rem;
+      color: var(--gold-primary);
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+
+    .badge-vsoa {
+      background: var(--gold-dim);
+      border: 1px solid var(--gold-primary);
+      color: var(--gold-primary);
+      padding: 0.4rem 0.85rem;
+      border-radius: 6px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+
+    .controls-card {
+      background: var(--navy-card);
+      border: 1px solid var(--navy-border);
+      border-radius: 10px;
+      padding: 1.5rem;
+      margin-bottom: 1.5rem;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35);
+    }
+
+    .controls-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 1.1rem;
+      margin-bottom: 1.35rem;
+    }
+
+    .control-group {
+      display: flex;
+      flex-direction: column;
+      gap: 0.4rem;
+    }
+
+    label {
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--gold-primary);
+    }
+
+    select {
+      background: var(--navy-panel);
+      color: var(--text-main);
+      border: 1px solid var(--navy-border);
+      border-radius: 6px;
+      padding: 0.65rem 0.8rem;
+      font-size: 0.92rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: border-color 0.2s;
+    }
+
+    select:focus {
+      outline: none;
+      border-color: var(--gold-primary);
+    }
+
+    .action-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.85rem;
+      align-items: center;
+      justify-content: space-between;
+      border-top: 1px solid var(--navy-border);
+      padding-top: 1.25rem;
+    }
+
+    .btn-primary {
+      background: var(--gold-primary);
+      color: #061124;
+      border: none;
+      border-radius: 6px;
+      padding: 0.75rem 1.6rem;
+      font-size: 0.95rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      cursor: pointer;
+      transition: background 0.2s, transform 0.1s;
+    }
+
+    .btn-primary:hover {
+      background: var(--gold-hover);
+    }
+
+    .btn-primary:active {
+      transform: translateY(1px);
+    }
+
+    .btn-secondary {
+      background: var(--navy-panel);
+      color: var(--text-main);
+      border: 1px solid var(--navy-border);
+      border-radius: 6px;
+      padding: 0.7rem 1.2rem;
+      font-size: 0.85rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      cursor: pointer;
+      transition: border-color 0.2s, color 0.2s;
+    }
+
+    .btn-secondary:hover {
+      border-color: var(--gold-primary);
+      color: var(--gold-primary);
+    }
+
+    .briefing-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      background: var(--navy-panel);
+      border: 1px solid var(--navy-border);
+      border-left: 4px solid var(--gold-primary);
+      border-radius: 8px;
+      padding: 1.15rem 1.4rem;
+      margin-bottom: 1.2rem;
+    }
+
+    .callsign-block h2 {
+      font-size: 1.45rem;
+      font-weight: 800;
+      color: #ffffff;
+      letter-spacing: 0.03em;
+    }
+
+    .callsign-block span {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+    }
+
+    .meta-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+
+    .pill {
+      background: var(--navy-deep);
+      border: 1px solid var(--navy-border);
+      padding: 0.35rem 0.75rem;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--gold-primary);
+    }
+
+    .legs-container {
+      display: flex;
+      flex-direction: column;
+      gap: 1.15rem;
+    }
+
+    .leg-card {
+      background: var(--navy-card);
+      border: 1px solid var(--navy-border);
+      border-radius: 10px;
+      padding: 1.35rem;
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.3);
+    }
+
+    .leg-top {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.75rem;
+      border-bottom: 1px solid var(--navy-border);
+      padding-bottom: 0.85rem;
+      margin-bottom: 1rem;
+    }
+
+    .leg-badge {
+      background: var(--gold-primary);
+      color: var(--navy-deep);
+      font-weight: 800;
+      font-size: 0.78rem;
+      padding: 0.25rem 0.65rem;
+      border-radius: 4px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .leg-stats {
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--accent-green);
+    }
+
+    .route-display {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      flex-wrap: wrap;
+      margin: 0.75rem 0 1.1rem;
+    }
+
+    .airport-box {
+      background: var(--navy-panel);
+      border: 1px solid var(--navy-border);
+      border-radius: 8px;
+      padding: 0.75rem 1rem;
+      flex: 1;
+      min-width: 210px;
+    }
+
+    .airport-icao {
+      font-size: 1.35rem;
+      font-weight: 800;
+      color: var(--gold-primary);
+      letter-spacing: 0.05em;
+    }
+
+    .airport-name {
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: #ffffff;
+    }
+
+    .airport-region {
+      font-size: 0.76rem;
+      color: var(--text-muted);
+      text-transform: uppercase;
+    }
+
+    .route-arrow {
+      font-size: 1.4rem;
+      font-weight: 800;
+      color: var(--gold-primary);
+    }
+
+    .details-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 0.85rem;
+      background: var(--navy-deep);
+      border: 1px solid var(--navy-border);
+      border-radius: 8px;
+      padding: 0.9rem 1rem;
+    }
+
+    .detail-item span {
+      display: block;
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+    }
+
+    .detail-item strong {
+      font-size: 0.95rem;
+      color: #ffffff;
+    }
+
+    .mission-notes {
+      margin-top: 0.9rem;
+      font-size: 0.88rem;
+      color: #cbd5e1;
+      background: rgba(16, 39, 76, 0.55);
+      padding: 0.75rem 1rem;
+      border-radius: 6px;
+      border-left: 3px solid var(--accent-blue);
+    }
+
+    footer {
+      margin-top: 2.5rem;
+      text-align: center;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      border-top: 1px solid var(--navy-border);
+      padding-top: 1.25rem;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="brand">
+        <svg class="brand-logo" viewBox="0 0 100 100">
+          <defs>
+            <linearGradient id="goldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#ffd166" />
+              <stop offset="100%" stop-color="#d99b16" />
+            </linearGradient>
+          </defs>
+          <path d="M50 4 L90 18 L90 52 C90 76 72 90 50 96 C28 90 10 76 10 52 L10 18 Z" fill="#0b1d3a" stroke="url(#goldGrad)" stroke-width="4"/>
+          <path d="M50 11 L83 23 L83 51 C83 71 68 83 50 89 C32 83 17 71 17 51 L17 23 Z" fill="none" stroke="#1e3b6d" stroke-width="1.5"/>
+          <path d="M22 46 L42 46 L46 42 L54 42 L58 46 L78 46 L74 52 L57 52 L50 56 L43 52 L26 52 Z" fill="url(#goldGrad)"/>
+          <circle cx="50" cy="34" r="4" fill="none" stroke="url(#goldGrad)" stroke-width="2.5"/>
+          <line x1="50" y1="38" x2="50" y2="74" stroke="url(#goldGrad)" stroke-width="3" stroke-linecap="round"/>
+          <line x1="41" y1="43" x2="59" y2="43" stroke="url(#goldGrad)" stroke-width="2.5" stroke-linecap="round"/>
+          <path d="M36 66 C40 75 60 75 64 66" fill="none" stroke="url(#goldGrad)" stroke-width="3" stroke-linecap="round"/>
+          <text x="50" y="25" text-anchor="middle" fill="#ffffff" font-family="Arial, sans-serif" font-weight="900" font-size="10" letter-spacing="1.5">USNv</text>
+        </svg>
+        <div class="brand-text">
+          <h1>United States Navy Virtual</h1>
+          <p>Fleet Logistics &amp; Tactical Airlift Mission Generator</p>
+        </div>
+      </div>
+      <div class="badge-vsoa">CONVOY &bull; NOMAD &bull; VATSIM SOA</div>
+    </header>
+
+    <section class="controls-card">
+      <div class="controls-grid">
+        <div class="control-group">
+          <label for="callsignType">Squadron / Callsign</label>
+          <select id="callsignType">
+            <option value="ANY">Any (CONVOY or NOMAD)</option>
+            <option value="CONVOY">CONVOY (CNV &mdash; Fleet Logistics)</option>
+            <option value="NOMAD">NOMAD (VR-62 &mdash; Tactical C-130T)</option>
+          </select>
+        </div>
+
+        <div class="control-group">
+          <label for="theaterSelect">Operating Theater</label>
+          <select id="theaterSelect">
+            <option value="ALL">All Global Theaters</option>
+            <option value="CONUS">CONUS (North America)</option>
+            <option value="SOUTHCOM">SOUTHCOM (Caribbean &amp; South America)</option>
+            <option value="EUCOM">EUCOM / AFRICOM (Europe &amp; Africa)</option>
+            <option value="CENTCOM">CENTCOM (Middle East)</option>
+            <option value="INDOPACOM">INDOPACOM (Pacific &amp; Asia)</option>
+          </select>
+        </div>
+
+        <div class="control-group">
+          <label for="departureSelect">Departure Airfield</label>
+          <select id="departureSelect">
+            <option value="RANDOM">Random Naval Hub / Airfield</option>
+          </select>
+        </div>
+
+        <div class="control-group">
+          <label for="durationSelect">Flight Duration (Per Leg)</label>
+          <select id="durationSelect">
+            <option value="ANY">Any Duration</option>
+            <option value="SHORT">Short Hop (&lt; 1.5 hrs / &lt; 450 nm)</option>
+            <option value="MEDIUM">Medium Range (1.5 &ndash; 3.5 hrs / 450 &ndash; 1,150 nm)</option>
+            <option value="LONG">Long Haul (&gt; 3.5 hrs / &gt; 1,150 nm)</option>
+          </select>
+        </div>
+
+        <div class="control-group">
+          <label for="missionTypeSelect">Mission &amp; Payload Type</label>
+          <select id="missionTypeSelect">
+            <option value="ANY">Any Mission / Payload</option>
+            <option value="LOGISTICS">Fleet Logistics &amp; Spare Parts</option>
+            <option value="VIP">DV / VIP &amp; Flag Officer Transport</option>
+            <option value="TACTICAL">Tactical Resupply &amp; Ordnance</option>
+            <option value="MEDEVAC">MEDEVAC / Aeromedical Evacuation</option>
+            <option value="COD_HUB">Carrier Strike Group Hub Sustainment</option>
+          </select>
+        </div>
+
+        <div class="control-group">
+          <label for="legsSelect">Sortie Structure</label>
+          <select id="legsSelect">
+            <option value="1">Single Leg (Point-to-Point)</option>
+            <option value="2">2-Leg Mission Chain (Out &amp; Back / Continuation)</option>
+            <option value="3">3-Leg Deployment Chain</option>
+            <option value="4">4-Leg Multi-Theater / Extended Chain</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="action-bar">
+        <button class="btn-primary" id="generateBtn">Generate Mission Orders</button>
+        <button class="btn-secondary" id="copyBtn">Copy Briefing to Clipboard</button>
+      </div>
+    </section>
+
+    <main id="outputArea"></main>
+
+    <footer>
+      <p>United States Navy Virtual (USNv) &mdash; Proudly a member organization of the VATSIM Special Operations Administration.</p>
+      <p style="margin-top: 0.35rem;">USNv is a virtual organization on the VATSIM Network and shares no affiliation with the U.S. Government, DoD, or Department of the Navy.</p>
+    </footer>
+  </div>
+
+  <script>
+    var AIRFIELDS = [
+      // CONUS
+      { icao: "KNIP", name: "NAS Jacksonville", theater: "CONUS", lat: 30.2358, lon: -81.6806, type: "Major Naval Air Station" },
+      { icao: "KNGU", name: "NS Norfolk (Chambers Field)", theater: "CONUS", lat: 36.9376, lon: -76.2892, type: "Atlantic Fleet Hub" },
+      { icao: "KNTU", name: "NAS Oceana", theater: "CONUS", lat: 36.8207, lon: -76.0335, type: "Master Jet Base" },
+      { icao: "KNMM", name: "NAS Meridian", theater: "CONUS", lat: 32.5521, lon: -88.5556, type: "Naval Air Station" },
+      { icao: "KNPA", name: "NAS Pensacola", theater: "CONUS", lat: 30.3527, lon: -87.3186, type: "Naval Air Station" },
+      { icao: "KNQX", name: "NAS Key West", theater: "CONUS", lat: 24.5758, lon: -81.6889, type: "Forward Tactical Airfield" },
+      { icao: "KADW", name: "Joint Base Andrews", theater: "CONUS", lat: 38.8108, lon: -76.8670, type: "Executive / VIP Hub" },
+      { icao: "KNHK", name: "NAS Patuxent River", theater: "CONUS", lat: 38.2859, lon: -76.4118, type: "Naval Test & Evaluation" },
+      { icao: "KNZY", name: "NAS North Island", theater: "CONUS", lat: 32.6992, lon: -117.2153, type: "Pacific Fleet Hub" },
+      { icao: "KNTD", name: "NAS Point Mugu", theater: "CONUS", lat: 34.1203, lon: -119.1211, type: "Pacific Logistics Hub" },
+      { icao: "KNUW", name: "NAS Whidbey Island", theater: "CONUS", lat: 48.3518, lon: -122.6559, type: "Pacific Northwest Hub" },
+      { icao: "KNLC", name: "NAS Lemoore", theater: "CONUS", lat: 36.3330, lon: -119.9521, type: "Master Jet Base" },
+      { icao: "KNFL", name: "NAS Fallon", theater: "CONUS", lat: 39.4166, lon: -118.7010, type: "Naval Aviation Warfighting" },
+      { icao: "KNFW", name: "NAS JRB Fort Worth", theater: "CONUS", lat: 32.7692, lon: -97.4415, type: "Fleet Logistics Wing Hub" },
+      { icao: "KNHZ", name: "Brunswick Executive (Former NAS)", theater: "CONUS", lat: 43.8922, lon: -69.9386, type: "North Atlantic Staging" },
+
+      // SOUTHCOM
+      { icao: "MUGM", name: "NS Guantanamo Bay (Leeward Point)", theater: "SOUTHCOM", lat: 19.9065, lon: -75.2071, type: "Forward Naval Station" },
+      { icao: "TJSJ", name: "San Juan / Muniz ANGB", theater: "SOUTHCOM", lat: 18.4394, lon: -66.0018, type: "Caribbean Logistics Staging" },
+      { icao: "MKJP", name: "Kingston Norman Manley", theater: "SOUTHCOM", lat: 17.9357, lon: -76.7875, type: "Regional Support Airfield" },
+      { icao: "MPTO", name: "Panama City Tocumen", theater: "SOUTHCOM", lat: 9.0714, lon: -79.3835, type: "Canal Zone Transit Hub" },
+      { icao: "TNCC", name: "Curacao Hato (FOL)", theater: "SOUTHCOM", lat: 12.1889, lon: -68.9598, type: "Forward Operating Location" },
+      { icao: "MZBZ", name: "Belize Intl", theater: "SOUTHCOM", lat: 17.5391, lon: -88.3082, type: "Theater Support Airfield" },
+
+      // EUCOM / AFRICOM
+      { icao: "LICZ", name: "NAS Sigonella", theater: "EUCOM", lat: 37.4017, lon: 14.9224, type: "Hub of the Med" },
+      { icao: "LERT", name: "NS Rota", theater: "EUCOM", lat: 36.6452, lon: -6.3495, type: "Gateway to the Med" },
+      { icao: "LIRN", name: "Naples Capodichino (NSA Naples)", theater: "EUCOM", lat: 40.8860, lon: 14.2908, type: "Sixth Fleet HQ Support" },
+      { icao: "LGSA", name: "NSA Souda Bay", theater: "EUCOM", lat: 35.5317, lon: 24.1497, type: "Eastern Med Forward Base" },
+      { icao: "LPLA", name: "Lajes Field (Azores)", theater: "EUCOM", lat: 38.7618, lon: -27.0908, type: "Mid-Atlantic Staging Hub" },
+      { icao: "BIKF", name: "Keflavik Air Base", theater: "EUCOM", lat: 63.9850, lon: -22.6056, type: "North Atlantic Patrol Hub" },
+      { icao: "ETAR", name: "Ramstein Air Base", theater: "EUCOM", lat: 49.4369, lon: 7.6003, type: "European Theater Hub" },
+      { icao: "EGUN", name: "RAF Mildenhall", theater: "EUCOM", lat: 52.3619, lon: 0.4864, type: "UK Logistics Hub" },
+      { icao: "HDAM", name: "Camp Lemonnier (Djibouti)", theater: "EUCOM", lat: 11.5473, lon: 43.1595, type: "Horn of Africa Hub" },
+
+      // CENTCOM
+      { icao: "OBBI", name: "Bahrain Intl (NSA Bahrain)", theater: "CENTCOM", lat: 26.2708, lon: 50.6336, type: "Fifth Fleet HQ Support" },
+      { icao: "OMDM", name: "Al Minhad Air Base", theater: "CENTCOM", lat: 25.0268, lon: 55.3662, type: "Gulf Logistics Hub" },
+      { icao: "OTBH", name: "Al Udeid Air Base", theater: "CENTCOM", lat: 25.1173, lon: 51.3150, type: "CENTCOM Air Hub" },
+      { icao: "OKBK", name: "Kuwait Intl (Abdullah Al-Mubarak)", theater: "CENTCOM", lat: 29.2266, lon: 47.9689, type: "Northern Gulf Staging" },
+      { icao: "OOMS", name: "Muscat Intl", theater: "CENTCOM", lat: 23.5933, lon: 58.2844, type: "Arabian Sea Support" },
+
+      // INDOPACOM
+      { icao: "PHNL", name: "JB Pearl Harbor-Hickam", theater: "INDOPACOM", lat: 21.3187, lon: -157.9225, type: "Pacific Fleet HQ" },
+      { icao: "PGUA", name: "Andersen AFB (Guam)", theater: "INDOPACOM", lat: 13.5839, lon: 144.9300, type: "Western Pacific Hub" },
+      { icao: "RJTY", name: "Yokota Air Base", theater: "INDOPACOM", lat: 35.7485, lon: 139.3485, type: "Japan Airlift Hub" },
+      { icao: "RJTA", name: "NAF Atsugi", theater: "INDOPACOM", lat: 35.4546, lon: 139.4501, type: "Forward Deployed Naval Air" },
+      { icao: "RJOI", name: "MCAS Iwakuni", theater: "INDOPACOM", lat: 34.1439, lon: 132.2358, type: "Western Japan Naval Hub" },
+      { icao: "RODN", name: "Kadena Air Base (Okinawa)", theater: "INDOPACOM", lat: 26.3516, lon: 127.7692, type: "East China Sea Hub" },
+      { icao: "RKPK", name: "Gimhae / Busan (CNFK)", theater: "INDOPACOM", lat: 35.1795, lon: 128.9382, type: "Korean Peninsula Support" },
+      { icao: "RPLC", name: "Clark Air Base", theater: "INDOPACOM", lat: 15.1859, lon: 120.5603, type: "South China Sea Staging" },
+      { icao: "WSAP", name: "Paya Lebar Air Base", theater: "INDOPACOM", lat: 1.3604, lon: 103.9095, type: "Strait of Malacca Hub" },
+      { icao: "FJDG", name: "NSF Diego Garcia", theater: "INDOPACOM", lat: -7.3133, lon: 72.4111, type: "Indian Ocean Support Facility" },
+      { icao: "PAED", name: "JB Elmendorf-Richardson", theater: "INDOPACOM", lat: 61.2514, lon: -149.8065, type: "Arctic & North Pacific Hub" }
+    ];
+
+    var MISSIONS = [
+      {
+        category: "LOGISTICS",
+        title: "High-Priority Fleet Logistics (NMP)",
+        payloads: [
+          "2x F414-GE-400 Turbofan Spare Engines & Diagnostic Rigs (24,800 lbs)",
+          "4x Pallets High-Priority Aviation Electronics & Radar LRUs (18,500 lbs)",
+          "3x Pallets Shipboard Propulsion & Aegis Combat System Spares (22,100 lbs)",
+          "5x Pallets Fleet Mail, Technical Publications & Urgent Supply (16,400 lbs)"
+        ],
+        notes: "Expedited Navy Mission Priority (NMP) cargo movement. Maintain scheduled block times for ground crew offload."
+      },
+      {
+        category: "VIP",
+        title: "Distinguished Visitor (DV) / Flag Transport",
+        payloads: [
+          "14x PAX - Carrier Strike Group Commander & Battle Staff (Code 7 DV)",
+          "18x PAX - Fleet Forces Command Inspection Team & Chief of Staff",
+          "9x PAX - Congressional Delegation (CODEL) & Naval Escort Officers",
+          "22x PAX - Squadron Command Cadre & Tactical Aviation Liaison Team"
+        ],
+        notes: "Priority handling required. Smooth climb/descent profiles requested; coordinate VIP ramp parking with destination Base Ops."
+      },
+      {
+        category: "TACTICAL",
+        title: "Tactical Resupply & Inert Ordnance Transfer",
+        payloads: [
+          "3x Pallets Inert AIM-120 / AIM-9X Training Rounds & CATMs (26,200 lbs)",
+          "4x Pallets Sonobuoy Containers & P-8A Tactical Mission Kits (21,000 lbs)",
+          "2x Light Tactical Vehicles & Expeditionary Seabee Engineering Gear (29,500 lbs)",
+          "4x Pallets MK-54 Lightweight Torpedo Exercise Bodies & Test Gear (25,400 lbs)"
+        ],
+        notes: "Hazardous/Inert Ordnance cargo manifest on file. Park on designated hot-cargo pad upon arrival."
+      },
+      {
+        category: "MEDEVAC",
+        title: "Aeromedical Evacuation (AE) Sortie",
+        payloads: [
+          "6x Litter Patients, 8x Ambulatory Patients & 4x Navy AE Crew",
+          "4x Critical Care Litter Stanchions & Naval Hospital Surgical Support Team",
+          "10x Ambulatory Fleet Sailors & Medical Escort Detachment"
+        ],
+        notes: "Medical priority sortie. Request direct routings where ATC workload permits and minimize cabin altitude changes."
+      },
+      {
+        category: "COD_HUB",
+        title: "Carrier Strike Group Shore-Hub Sustainment",
+        payloads: [
+          "4x Pallets V-22 / MH-60R Rotor Blades & Transmission Assemblies (19,800 lbs)",
+          "32x PAX - Detachment Maintainers & Aircrew Rotation Personnel (14,200 lbs)",
+          "5x Pallets Carrier Arresting Gear Cables & Catapult Valve Assemblies (27,600 lbs)"
+        ],
+        notes: "Staging cargo at forward shore hub for onward Carrier Onboard Delivery (COD) transfer to deployed Carrier Strike Group."
+      }
+    ];
+
+    var departureSelect = document.getElementById("departureSelect");
+    var theaters = ["CONUS", "SOUTHCOM", "EUCOM", "CENTCOM", "INDOPACOM"];
+    theaters.forEach(function(theater) {
+      var group = document.createElement("optgroup");
+      group.label = theater;
+      AIRFIELDS.filter(function(a) { return a.theater === theater; })
+        .sort(function(a, b) { return a.icao.localeCompare(b.icao); })
+        .forEach(function(af) {
+          var opt = document.createElement("option");
+          opt.value = af.icao;
+          opt.textContent = af.icao + " - " + af.name;
+          group.appendChild(opt);
+        });
+      departureSelect.appendChild(group);
+    });
+
+    function haversineNM(lat1, lon1, lat2, lon2) {
+      var toRad = function(deg) { return (deg * Math.PI) / 180; };
+      var R = 3440.065;
+      var dLat = toRad(lat2 - lat1);
+      var dLon = toRad(lon2 - lon1);
+      var a = Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+              Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) *
+              Math.sin(dLon / 2) * Math.sin(dLon / 2);
+      var c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+      return Math.round(R * c);
+    }
+
+    function formatETE(nm, cruiseKts) {
+      var totalMinutes = Math.round((nm / cruiseKts) * 60 + 20);
+      var hrs = Math.floor(totalMinutes / 60);
+      var mins = totalMinutes % 60;
+      return hrs + "h " + String(mins).padStart(2, "0") + "m";
+    }
+
+    function matchesDuration(nm, durationFilter) {
+      if (durationFilter === "ANY") return true;
+      if (durationFilter === "SHORT") return nm <= 450;
+      if (durationFilter === "MEDIUM") return nm > 450 && nm <= 1150;
+      if (durationFilter === "LONG") return nm > 1150;
+      return true;
+    }
+
+    function pickRandom(arr) {
+      return arr[Math.floor(Math.random() * arr.length)];
+    }
+
+    function generateCallsignAndAirframe(typeChoice, missionCat) {
+      var type = typeChoice;
+      if (type === "ANY") {
+        type = Math.random() < 0.6 ? "CONVOY" : "NOMAD";
+      }
+      if (type === "NOMAD") {
+        var modex = Math.floor(Math.random() * 89) + 10;
+        return {
+          squadron: "VR-62 Nomads (NAS Jacksonville)",
+          callsign: "NOMAD " + modex,
+          aircraft: "C-130T Hercules (H30)",
+          cruiseKts: 295
+        };
+      } else {
+        if (missionCat === "VIP") {
+          var numVip = Math.floor(Math.random() * 899) + 4100;
+          var isExecJet = Math.random() < 0.45;
+          return {
+            squadron: isExecJet ? "VR-1 Starlifters (JB Andrews)" : "Fleet Logistics Support Wing (VR)",
+            callsign: "CNV " + numVip,
+            aircraft: isExecJet ? "C-37B Gulfstream V (GLF5)" : "C-40A Clipper (B737)",
+            cruiseKts: isExecJet ? 465 : 445
+          };
+        }
+        var useClipper = (missionCat === "LOGISTICS" || missionCat === "COD_HUB") && Math.random() < 0.45;
+        if (useClipper) {
+          var numClip = Math.floor(Math.random() * 899) + 4100;
+          return {
+            squadron: "Fleet Logistics Support Wing (VR)",
+            callsign: "CNV " + numClip,
+            aircraft: "C-40A Clipper (B737)",
+            cruiseKts: 445
+          };
+        } else {
+          var numHerc = Math.floor(Math.random() * 899) + 3100;
+          return {
+            squadron: "Fleet Logistics Support Wing (VR)",
+            callsign: "CNV " + numHerc,
+            aircraft: "C-130T Hercules (H30)",
+            cruiseKts: 295
+          };
+        }
+      }
+    }
+
+    var lastGeneratedText = "";
+
+    function generateMission() {
+      var callsignType = document.getElementById("callsignType").value;
+      var theaterFilter = document.getElementById("theaterSelect").value;
+      var departureChoice = document.getElementById("departureSelect").value;
+      var durationFilter = document.getElementById("durationSelect").value;
+      var missionTypeFilter = document.getElementById("missionTypeSelect").value;
+      var numLegs = parseInt(document.getElementById("legsSelect").value, 10);
+
+      var currentOrigin;
+      if (departureChoice !== "RANDOM") {
+        currentOrigin = AIRFIELDS.find(function(a) { return a.icao === departureChoice; });
+      } else {
+        var theaterPool = theaterFilter === "ALL"
+          ? AIRFIELDS
+          : AIRFIELDS.filter(function(a) { return a.theater === theaterFilter; });
+        currentOrigin = pickRandom(theaterPool);
+      }
+
+      var missionPool = missionTypeFilter === "ANY"
+        ? MISSIONS
+        : MISSIONS.filter(function(m) { return m.category === missionTypeFilter; });
+      var selectedMission = pickRandom(missionPool);
+
+      var flightInfo = generateCallsignAndAirframe(callsignType, selectedMission.category);
+      var missionCode = "USNV-" + Math.floor(100000 + Math.random() * 900000);
+
+      var legs = [];
+      var visitedIcaos = [currentOrigin.icao];
+
+      for (var i = 0; i < numLegs; i++) {
+        var candidates = AIRFIELDS.filter(function(a) { return a.icao !== currentOrigin.icao; });
+
+        if (theaterFilter !== "ALL") {
+          var inTheater = candidates.filter(function(a) { return a.theater === theaterFilter; });
+          if (inTheater.length > 0) {
+            candidates = inTheater;
+          }
+        }
+
+        if (numLegs === 2 && i === 1 && Math.random() < 0.55) {
+          var homeBase = AIRFIELDS.find(function(a) { return a.icao === visitedIcaos[0]; });
+          var distHome = haversineNM(currentOrigin.lat, currentOrigin.lon, homeBase.lat, homeBase.lon);
+          if (matchesDuration(distHome, durationFilter)) {
+            candidates = [homeBase];
+          }
+        } else if (candidates.length > 1) {
+          var unvisited = candidates.filter(function(a) { return visitedIcaos.indexOf(a.icao) === -1; });
+          if (unvisited.length > 0) {
+            candidates = unvisited;
+          }
+        }
+
+        var durationMatches = candidates.filter(function(dest) {
+          var dist = haversineNM(currentOrigin.lat, currentOrigin.lon, dest.lat, dest.lon);
+          return matchesDuration(dist, durationFilter);
+        });
+
+        var fallbackNote = "";
+        if (durationMatches.length === 0) {
+          durationMatches = AIRFIELDS.filter(function(a) {
+            if (a.icao === currentOrigin.icao) return false;
+            var dist = haversineNM(currentOrigin.lat, currentOrigin.lon, a.lat, a.lon);
+            return matchesDuration(dist, durationFilter);
+          });
+          if (durationMatches.length === 0) {
+            durationMatches = candidates;
+          } else {
+            fallbackNote = " (Cross-theater routing applied to satisfy flight duration filter)";
+          }
+        }
+
+        var destination = pickRandom(durationMatches);
+        var distanceNM = haversineNM(currentOrigin.lat, currentOrigin.lon, destination.lat, destination.lon);
+        var ete = formatETE(distanceNM, flightInfo.cruiseKts);
+        var legMission = i === 0 ? selectedMission : pickRandom(missionPool);
+        var payload = pickRandom(legMission.payloads);
+
+        legs.push({
+          legNum: i + 1,
+          origin: currentOrigin,
+          destination: destination,
+          distanceNM: distanceNM,
+          ete: ete,
+          missionTitle: legMission.title,
+          payload: payload,
+          notes: legMission.notes + fallbackNote
+        });
+
+        visitedIcaos.push(destination.icao);
+        currentOrigin = destination;
+      }
+
+      renderBriefing(missionCode, flightInfo, legs, theaterFilter);
+    }
+
+    function renderBriefing(missionCode, flightInfo, legs, theaterFilter) {
+      var totalNM = legs.reduce(function(sum, l) { return sum + l.distanceNM; }, 0);
+      var output = document.getElementById("outputArea");
+
+      var textSummary = "=== UNITED STATES NAVY VIRTUAL (USNv) TASKING ORDER ===\n";
+      textSummary += "TASKING ID: " + missionCode + " | CALLSIGN: " + flightInfo.callsign + " | AIRCRAFT: " + flightInfo.aircraft + "\n";
+      textSummary += "UNIT: " + flightInfo.squadron + " | TOTAL DISTANCE: " + totalNM.toLocaleString() + " NM (" + legs.length + " LEG" + (legs.length > 1 ? "S" : "") + ")\n\n";
+
+      var legsHtml = legs.map(function(leg) {
+        textSummary += "LEG " + leg.legNum + ": " + leg.origin.icao + " (" + leg.origin.name + ") -> " + leg.destination.icao + " (" + leg.destination.name + ")\n";
+        textSummary += "  Distance: " + leg.distanceNM + " NM | Est. ETE: " + leg.ete + " | Mission: " + leg.missionTitle + "\n";
+        textSummary += "  Payload: " + leg.payload + "\n";
+        textSummary += "  Remarks: " + leg.notes + "\n\n";
+
+        return '<div class="leg-card">' +
+          '<div class="leg-top">' +
+            '<span class="leg-badge">Leg ' + leg.legNum + ' of ' + legs.length + ' &bull; ' + leg.missionTitle + '</span>' +
+            '<span class="leg-stats">' + leg.distanceNM.toLocaleString() + ' NM &bull; Est. ETE ' + leg.ete + '</span>' +
+          '</div>' +
+          '<div class="route-display">' +
+            '<div class="airport-box">' +
+              '<div class="airport-region">Departure &bull; ' + leg.origin.theater + '</div>' +
+              '<div class="airport-icao">' + leg.origin.icao + '</div>' +
+              '<div class="airport-name">' + leg.origin.name + '</div>' +
+            '</div>' +
+            '<div class="route-arrow">&rarr;</div>' +
+            '<div class="airport-box">' +
+              '<div class="airport-region">Arrival &bull; ' + leg.destination.theater + '</div>' +
+              '<div class="airport-icao">' + leg.destination.icao + '</div>' +
+              '<div class="airport-name">' + leg.destination.name + '</div>' +
+            '</div>' +
+          '</div>' +
+          '<div class="details-grid">' +
+            '<div class="detail-item">' +
+              '<span>Assigned Payload / PAX</span>' +
+              '<strong>' + leg.payload + '</strong>' +
+            '</div>' +
+            '<div class="detail-item">' +
+              '<span>Destination Facility</span>' +
+              '<strong>' + leg.destination.type + '</strong>' +
+            '</div>' +
+          '</div>' +
+          '<div class="mission-notes">' +
+            '<strong>Operations Briefing:</strong> ' + leg.notes +
+          '</div>' +
+        '</div>';
+      }).join("");
+
+      lastGeneratedText = textSummary.trim();
+
+      output.innerHTML =
+        '<div class="briefing-header">' +
+          '<div class="callsign-block">' +
+            '<h2>' + flightInfo.callsign + ' &mdash; ' + flightInfo.aircraft + '</h2>' +
+            '<span>' + flightInfo.squadron + ' &bull; Tasking Order <strong>' + missionCode + '</strong></span>' +
+          '</div>' +
+          '<div class="meta-pills">' +
+            '<span class="pill">' + legs.length + ' Leg' + (legs.length > 1 ? 's' : '') + '</span>' +
+            '<span class="pill">' + totalNM.toLocaleString() + ' NM Total</span>' +
+            '<span class="pill">Theater: ' + theaterFilter + '</span>' +
+          '</div>' +
+        '</div>' +
+        '<div class="legs-container">' + legsHtml + '</div>';
+    }
+
+    document.getElementById("generateBtn").addEventListener("click", generateMission);
+
+    document.getElementById("copyBtn").addEventListener("click", function() {
+      if (!lastGeneratedText) return;
+      navigator.clipboard.writeText(lastGeneratedText).then(function() {
+        var btn = document.getElementById("copyBtn");
+        var original = btn.textContent;
+        btn.textContent = "Copied to Clipboard!";
+        setTimeout(function() { btn.textContent = original; }, 2000);
+      });
+    });
+
+    generateMission();
+  </script>
+</body>
+</html>
