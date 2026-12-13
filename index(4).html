@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>USNv Logistics Mission Generator | CONVOY &amp; NOMAD</title>
+  <style>
+    :root {
+      --navy-deep: #061124;
+      --navy-card: #0b1d3a;
+      --navy-panel: #10274c;
+      --navy-border: #1e3b6d;
+      --gold-primary: #f5b82e;
+      --gold-hover: #ffd166;
+      --gold-dim: rgba(245, 184, 46, 0.14);
+      --text-main: #f1f5f9;
+      --text-muted: #94a3b8;
+      --accent-blue: #38bdf8;
+      --accent-green: #34d399;
+      --accent-amber: #fb923c;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--navy-deep);
+      background-image: radial-gradient(circle at top right, #122b56 0%, var(--navy-deep) 60%);
+      color: var(--text-main);
+      min-height: 100vh;
+      line-height: 1.5;
+      padding: 1.5rem 1rem 3rem;
+    }
+
+    .container {
+      max-width: 1040px;
+      margin: 0 auto;
+    }
+
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 1rem;
+      background: var(--navy-card);
+      border: 1px solid var(--navy-border);
+      border-bottom: 3px solid var(--gold-primary);
+      border-radius: 10px;
+      padding: 1.25rem 1.75rem;
+      margin-bottom: 1.5rem;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.45);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+    }
+
+    .brand-logo {
+      width: 68px;
+      height: 68px;
+      flex-shrink: 0;
+      border-radius: 50%;
+      object-fit: cover;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.45);
+    }
+
+    .brand-text h1 {
+      font-size: 1.35rem;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: #ffffff;
+    }
+
+    .brand-text p {
+      font-size: 0.85rem;
+      color: var(--gold-primary);
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+
+    .badge-vsoa {
+      background: var(--gold-dim);
+      border: 1px solid var(--gold-primary);
+      color: var(--gold-primary);
+      padding: 0.4rem 0.85rem;
+      border-radius: 6px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+
+    .controls-card {
+      background: var(--navy-card);
+      border: 1px solid var(--navy-border);
+      border-radius: 10px;
+      padding: 1.5rem;
+      margin-bottom: 1.5rem;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35);
+    }
+
+    .controls-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 1.1rem;
+      margin-bottom: 1.35rem;
+    }
+
+    .control-group {
+      display: flex;
+      flex-direction: column;
+      gap: 0.4rem;
+    }
+
+    label {
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--gold-primary);
+    }
+
+    select {
+      background: var(--navy-panel);
+      color: var(--text-main);
+      border: 1px solid var(--navy-border);
+      border-radius: 6px;
+      padding: 0.65rem 0.8rem;
+      font-size: 0.92rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: border-color 0.2s;
+    }
+
+    select:focus {
+      outline: none;
+      border-color: var(--gold-primary);
+    }
+
+    .action-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.85rem;
+      align-items: center;
+      justify-content: space-between;
+      border-top: 1px solid var(--navy-border);
+      padding-top: 1.25rem;
+    }
+
+    .btn-primary {
+      background: var(--gold-primary);
+      color: #061124;
+      border: none;
+      border-radius: 6px;
+      padding: 0.75rem 1.6rem;
+      font-size: 0.95rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      cursor: pointer;
+      transition: background 0.2s, transform 0.1s;
+    }
+
+    .btn-primary:hover {
+      background: var(--gold-hover);
+    }
+
+    .btn-primary:active {
+      transform: translateY(1px);
+    }
+
+    .btn-secondary {
+      background: var(--navy-panel);
+      color: var(--text-main);
+      border: 1px solid var(--navy-border);
+      border-radius: 6px;
+      padding: 0.7rem 1.2rem;
+      font-size: 0.85rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      cursor: pointer;
+      transition: border-color 0.2s, color 0.2s;
+    }
+
+    .btn-secondary:hover {
+      border-color: var(--gold-primary);
+      color: var(--gold-primary);
+    }
+
+    .briefing-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      background: var(--navy-panel);
+      border: 1px solid var(--navy-border);
+      border-left: 4px solid var(--gold-primary);
+      border-radius: 8px;
+      padding: 1.15rem 1.4rem;
+      margin-bottom: 1.2rem;
+    }
+
+    .callsign-block h2 {
+      font-size: 1.45rem;
+      font-weight: 800;
+      color: #ffffff;
+      letter-spacing: 0.03em;
+    }
+
+    .callsign-block span {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+    }
+
+    .meta-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+
+    .pill {
+      background: var(--navy-deep);
+      border: 1px solid var(--navy-border);
+      padding: 0.35rem 0.75rem;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--gold-primary);
+    }
+
+    .pill-fuel {
+      border-color: var(--accent-blue);
+      color: var(--accent-blue);
+    }
+
+    .legs-container {
+      display: flex;
+      flex-direction: column;
+      gap: 1.15rem;
+    }
+
+    .leg-card {
+      background: var(--navy-card);
+      border: 1px solid var(--navy-border);
+      border-radius: 10px;
+      padding: 1.35rem;
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.3);
+    }
+
+    .leg-card.fuel-stop-card {
+      border-left: 4px solid var(--accent-amber);
+    }
+
+    .leg-top {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.75rem;
+      border-bottom: 1px solid var(--navy-border);
+      padding-bottom: 0.85rem;
+      margin-bottom: 1rem;
+    }
+
+    .leg-badges-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .leg-badge {
+      background: var(--gold-primary);
+      color: var(--navy-deep);
+      font-weight: 800;
+      font-size: 0.78rem;
+      padding: 0.25rem 0.65rem;
+      border-radius: 4px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .fuel-badge {
+      background: rgba(251, 146, 60, 0.18);
+      border: 1px solid var(--accent-amber);
+      color: var(--accent-amber);
+      font-weight: 800;
+      font-size: 0.74rem;
+      padding: 0.22rem 0.6rem;
+      border-radius: 4px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .leg-stats {
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--accent-green);
+    }
+
+    .route-display {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      flex-wrap: wrap;
+      margin: 0.75rem 0 1.1rem;
+    }
+
+    .airport-box {
+      background: var(--navy-panel);
+      border: 1px solid var(--navy-border);
+      border-radius: 8px;
+      padding: 0.75rem 1rem;
+      flex: 1;
+      min-width: 210px;
+    }
+
+    .airport-box.fuel-hub-box {
+      border-color: var(--accent-amber);
+    }
+
+    .airport-icao {
+      font-size: 1.35rem;
+      font-weight: 800;
+      color: var(--gold-primary);
+      letter-spacing: 0.05em;
+    }
+
+    .airport-name {
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: #ffffff;
+    }
+
+    .airport-region {
+      font-size: 0.76rem;
+      color: var(--text-muted);
+      text-transform: uppercase;
+    }
+
+    .route-arrow {
+      font-size: 1.4rem;
+      font-weight: 800;
+      color: var(--gold-primary);
+    }
+
+    .details-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 0.85rem;
+      background: var(--navy-deep);
+      border: 1px solid var(--navy-border);
+      border-radius: 8px;
+      padding: 0.9rem 1rem;
+    }
+
+    .detail-item span {
+      display: block;
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+    }
+
+    .detail-item strong {
+      font-size: 0.95rem;
+      color: #ffffff;
+    }
+
+    .mission-notes {
+      margin-top: 0.9rem;
+      font-size: 0.88rem;
+      color: #cbd5e1;
+      background: rgba(16, 39, 76, 0.55);
+      padding: 0.75rem 1rem;
+      border-radius: 6px;
+      border-left: 3px solid var(--accent-blue);
+    }
+
+    .mission-notes.fuel-notes {
+      border-left-color: var(--accent-amber);
+    }
+
+    footer {
+      margin-top: 2.5rem;
+      text-align: center;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      border-top: 1px solid var(--navy-border);
+      padding-top: 1.25rem;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="brand">
